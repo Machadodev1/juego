@@ -133,6 +133,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const agentRenderer = new TankRenderer();
     const bulletRenderer = new BulletRenderer();
     const effectsManager = new EffectsManager();
+    const touchAimGfx = new Graphics();
 
     worldContainer.addChild(
       arenaRenderer.groundContainer,
@@ -140,6 +141,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       arenaRenderer.padContainer,
       arenaRenderer.lootContainer,
       arenaRenderer.obstacleContainer,
+      touchAimGfx,
       agentRenderer.container,
       bulletRenderer.container,
       arenaRenderer.canopyContainer,
@@ -198,9 +200,13 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       activePlayers: Record<string, PlayerState>,
       meId: string
     ) => {
-      const miniW = 156;
+      const isCompact = viewW < 900;
+      const miniW = isCompact ? 112 : 156;
       const miniH = Math.round(miniW * (mH / mW));
-      minimapContainer.position.set(viewW - miniW - 16, 62);
+      minimapContainer.position.set(
+        viewW - miniW - (isCompact ? 12 : 16),
+        isCompact ? 94 : 62
+      );
 
       minimapGfx.clear();
       minimapGfx
@@ -267,6 +273,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       pixiApp.canvas.style.display = "block";
       pixiApp.canvas.style.width = "100%";
       pixiApp.canvas.style.height = "100%";
+      pixiApp.canvas.style.touchAction = "none";
 
       pixiApp.stage.addChild(worldContainer, minimapContainer);
       inputManager = new InputManager(pixiApp.canvas);
@@ -360,7 +367,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         let activeSessionId = stateRef.current.localSessionId;
         const playing = stateRef.current.isPlaying;
 
-        const worldScale = Math.max(0.75, Math.min(viewW / 1280, 1.12));
+        const baseScale = Math.max(0.75, Math.min(viewW / 1280, 1.12));
+        const worldScale = viewW < 900 ? baseScale * 0.82 : baseScale;
         let localAimAngle: number | undefined;
 
         if (mode === "local" && localArenaRef?.current) {
@@ -536,6 +544,48 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
         );
 
         bulletRenderer.sync(activeBullets, dtSeconds, activePlayers);
+
+        // Línea y retícula táctica de apuntado para el joystick derecho táctil
+        touchAimGfx.clear();
+        if (playing && inputManager && me && me.alive) {
+          const aimState = inputManager.getVirtualAimState();
+          if (aimState.active) {
+            const originX = meVisualPos.x;
+            const originY = meVisualPos.y;
+            const cos = Math.cos(aimState.angle);
+            const sin = Math.sin(aimState.angle);
+            const startDist = 30;
+            const endDist = aimState.shooting ? 230 : 185;
+            const lineColor = aimState.shooting ? 0xef4444 : 0xf59e0b;
+
+            // Segmentos punteados hacia adelante
+            const step = 18;
+            const dashLen = 10;
+            for (let d = startDist; d < endDist - 12; d += step) {
+              const segEnd = Math.min(d + dashLen, endDist - 12);
+              touchAimGfx
+                .moveTo(originX + cos * d, originY + sin * d)
+                .lineTo(originX + cos * segEnd, originY + sin * segEnd)
+                .stroke({
+                  width: aimState.shooting ? 2.8 : 2.2,
+                  color: lineColor,
+                  alpha: aimState.shooting ? 0.85 : 0.65,
+                });
+            }
+
+            // Retícula al final de la línea de apuntado
+            const retX = originX + cos * endDist;
+            const retY = originY + sin * endDist;
+            const retR = aimState.shooting ? 10 : 8.5;
+            touchAimGfx
+              .circle(retX, retY, retR)
+              .stroke({ width: 2, color: lineColor, alpha: 0.9 });
+            touchAimGfx
+              .circle(retX, retY, 2.4)
+              .fill({ color: lineColor, alpha: 0.95 });
+          }
+        }
+
         effectsManager.update(
           dtSeconds,
           worldContainer,
@@ -576,6 +626,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       agentRenderer.clear();
       bulletRenderer.clear();
       effectsManager.clear();
+      touchAimGfx.destroy();
       minimapGfx.destroy();
       if (app) {
         app.destroy(true, { children: true });
@@ -586,7 +637,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   return (
     <div
       ref={hostRef}
-      className="relative h-full w-full overflow-hidden bg-slate-950 cursor-crosshair select-none"
+      className="touch-game-surface relative h-full w-full overflow-hidden bg-slate-950 cursor-crosshair select-none"
     />
   );
 };

@@ -15,6 +15,14 @@ export class InputManager {
   private abilityLatch = false;
   private pendingEmote: EmoteType | undefined;
 
+  // Virtual twin-stick touch state (non-invasive overlay on top of keyboard/mouse)
+  private virtualMove = { up: false, down: false, left: false, right: false };
+  private virtualAimActive = false;
+  private virtualAimAngle = 0;
+  private virtualAimMagnitude = 0;
+  private virtualShoot = false;
+  private useVirtualAngle = false;
+
   constructor(targetEl?: HTMLElement | null) {
     this.targetEl = targetEl ?? null;
     window.addEventListener("keydown", this.handleKeyDown);
@@ -74,6 +82,8 @@ export class InputManager {
   };
 
   private handlePointerMove = (e: PointerEvent): void => {
+    if (e.pointerType === "touch") return;
+    if (this.virtualAimActive) return;
     if (this.targetEl) {
       const rect = this.targetEl.getBoundingClientRect();
       this.pointerX = e.clientX - rect.left;
@@ -83,9 +93,11 @@ export class InputManager {
       this.pointerY = e.clientY;
     }
     this.hasPointerMoved = true;
+    this.useVirtualAngle = false;
   };
 
   private handlePointerDown = (e: PointerEvent): void => {
+    if (e.pointerType === "touch") return;
     this.handlePointerMove(e);
     if (e.button === 0) {
       this.leftMouseDown = true;
@@ -97,6 +109,7 @@ export class InputManager {
   };
 
   private handlePointerUp = (e: PointerEvent): void => {
+    if (e.pointerType === "touch") return;
     if (e.button === 0) {
       this.leftMouseDown = false;
     } else if (e.button === 2) {
@@ -108,6 +121,7 @@ export class InputManager {
     this.keys.clear();
     this.leftMouseDown = false;
     this.rightMouseDown = false;
+    this.resetVirtualInputs();
   };
 
   public triggerEmote(emote: EmoteType): void {
@@ -116,6 +130,62 @@ export class InputManager {
 
   public triggerAbility(): void {
     this.abilityLatch = true;
+  }
+
+  public triggerInteract(): void {
+    this.interactLatch = true;
+  }
+
+  public setVirtualMove(
+    up: boolean,
+    down: boolean,
+    left: boolean,
+    right: boolean
+  ): void {
+    this.virtualMove.up = up;
+    this.virtualMove.down = down;
+    this.virtualMove.left = left;
+    this.virtualMove.right = right;
+  }
+
+  public setVirtualAim(
+    active: boolean,
+    angle: number,
+    shoot: boolean,
+    magnitude = 0
+  ): void {
+    this.virtualAimActive = active;
+    this.virtualAimMagnitude = active ? magnitude : 0;
+    this.virtualShoot = active && shoot;
+    if (active) {
+      this.virtualAimAngle = angle;
+      this.lastAngle = angle;
+      this.useVirtualAngle = true;
+    }
+  }
+
+  public getVirtualAimState(): {
+    active: boolean;
+    angle: number;
+    shooting: boolean;
+    magnitude: number;
+  } {
+    return {
+      active: this.virtualAimActive,
+      angle: this.virtualAimAngle,
+      shooting: this.virtualShoot,
+      magnitude: this.virtualAimMagnitude,
+    };
+  }
+
+  public resetVirtualInputs(): void {
+    this.virtualMove.up = false;
+    this.virtualMove.down = false;
+    this.virtualMove.left = false;
+    this.virtualMove.right = false;
+    this.virtualAimActive = false;
+    this.virtualAimMagnitude = 0;
+    this.virtualShoot = false;
   }
 
   public pollInput(
@@ -127,7 +197,9 @@ export class InputManager {
   ): PlayerInput {
     this.seq += 1;
 
-    if (this.hasPointerMoved && worldScale > 0) {
+    if (this.virtualAimActive || this.useVirtualAngle) {
+      this.lastAngle = this.virtualAimAngle;
+    } else if (this.hasPointerMoved && worldScale > 0) {
       const worldMouseX = (this.pointerX - cameraOffsetX) / worldScale;
       const worldMouseY = (this.pointerY - cameraOffsetY) / worldScale;
       this.lastAngle = Math.atan2(
@@ -148,12 +220,24 @@ export class InputManager {
     this.pendingEmote = undefined;
 
     const input: PlayerInput = {
-      up: this.keys.has("KeyW") || this.keys.has("ArrowUp"),
-      down: this.keys.has("KeyS") || this.keys.has("ArrowDown"),
-      left: this.keys.has("KeyA") || this.keys.has("ArrowLeft"),
-      right: this.keys.has("KeyD") || this.keys.has("ArrowRight"),
+      up:
+        this.keys.has("KeyW") ||
+        this.keys.has("ArrowUp") ||
+        this.virtualMove.up,
+      down:
+        this.keys.has("KeyS") ||
+        this.keys.has("ArrowDown") ||
+        this.virtualMove.down,
+      left:
+        this.keys.has("KeyA") ||
+        this.keys.has("ArrowLeft") ||
+        this.virtualMove.left,
+      right:
+        this.keys.has("KeyD") ||
+        this.keys.has("ArrowRight") ||
+        this.virtualMove.right,
       angle: this.lastAngle,
-      shoot: this.leftMouseDown,
+      shoot: this.leftMouseDown || this.virtualShoot,
       interact,
       useAbility,
       seq: this.seq,

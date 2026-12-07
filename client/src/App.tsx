@@ -23,9 +23,12 @@ import { soundManager } from "./audio/SoundManager";
 import { HomeScreen } from "./components/HomeScreen";
 import { LobbyScreen } from "./components/LobbyScreen";
 import { GameHUD, type KillFeedEntry } from "./components/GameHUD";
+import { MobileTouchHUD } from "./components/MobileTouchHUD";
+import { OrientationGuard } from "./components/OrientationGuard";
 import { GameCanvas } from "./game/GameCanvas";
 import type { InputManager } from "./game/InputManager";
 import type { LocalArena } from "./game/LocalArena";
+import { useMobileControls } from "./hooks/useMobileControls";
 
 function getInitialRoomParam(): string {
   const params = new URLSearchParams(window.location.search);
@@ -77,6 +80,13 @@ export const App: React.FC = () => {
   const inputManagerRef = useRef<InputManager | null>(null);
   const autoJoinedRef = useRef(false);
   const killSeqRef = useRef(0);
+
+  const {
+    isMobileOrTouch,
+    forceTouchMode,
+    shouldShowOrientationGuard,
+    toggleForceTouchMode,
+  } = useMobileControls();
 
   const pushKillFeed = useCallback((ev: KillFeedEvent) => {
     const id = `kf_${++killSeqRef.current}_${Date.now()}`;
@@ -266,6 +276,7 @@ export const App: React.FC = () => {
   if (localMode) {
     return (
       <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
+        <OrientationGuard visible={shouldShowOrientationGuard} />
         <GameHUD
           mode="local"
           status="playing"
@@ -275,6 +286,9 @@ export const App: React.FC = () => {
           lootItems={localLootItems}
           killFeed={killFeed}
           lastRoundEnd={null}
+          isMobileOrTouch={isMobileOrTouch}
+          forceTouchMode={forceTouchMode}
+          onToggleForceTouch={toggleForceTouchMode}
           onLeave={() => void handleLeave()}
           onTriggerEmote={handleTriggerEmote}
           onTriggerAbility={handleTriggerAbility}
@@ -291,6 +305,14 @@ export const App: React.FC = () => {
             handleAbilityChange(ab);
             localArenaRef.current?.setLocalAbility(ab);
           }}
+        />
+        <MobileTouchHUD
+          visible={isMobileOrTouch}
+          localPlayer={localPlayers["local-player"]}
+          lootItems={localLootItems}
+          inputManagerRef={inputManagerRef}
+          onTriggerAbility={handleTriggerAbility}
+          onTriggerEmote={handleTriggerEmote}
         />
         <GameCanvas
           key="active-local-arena"
@@ -322,6 +344,7 @@ export const App: React.FC = () => {
   if (!snapshot) {
     return (
       <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
+        <OrientationGuard visible={shouldShowOrientationGuard} />
         <div className="pointer-events-none fixed inset-0 z-0">
           <GameCanvas
             key="menu-background-arena"
@@ -351,6 +374,9 @@ export const App: React.FC = () => {
           initialRoomCode={initialRoomCode}
           loading={loading}
           error={error}
+          isMobileOrTouch={isMobileOrTouch}
+          forceTouchMode={forceTouchMode}
+          onToggleForceTouch={toggleForceTouchMode}
           onNicknameChange={handleNicknameChange}
           onColorChange={handleColorChange}
           onAbilityChange={handleAbilityChange}
@@ -366,6 +392,7 @@ export const App: React.FC = () => {
   if (snapshot.status === "waiting") {
     return (
       <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
+        <OrientationGuard visible={shouldShowOrientationGuard} />
         <div className="pointer-events-none fixed inset-0 z-0">
           <GameCanvas
             key="lobby-background-arena"
@@ -409,6 +436,7 @@ export const App: React.FC = () => {
   // 4. Arena Multijugador Online en Combate
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
+      <OrientationGuard visible={shouldShowOrientationGuard} />
       <GameHUD
         mode="online"
         roomCode={snapshot.roomCode}
@@ -419,9 +447,20 @@ export const App: React.FC = () => {
         lootItems={snapshot.lootItems}
         killFeed={killFeed}
         lastRoundEnd={lastRoundEnd}
+        isMobileOrTouch={isMobileOrTouch}
+        forceTouchMode={forceTouchMode}
+        onToggleForceTouch={toggleForceTouchMode}
         onLeave={() => void handleLeave()}
         onTriggerEmote={handleTriggerEmote}
         onTriggerAbility={handleTriggerAbility}
+      />
+      <MobileTouchHUD
+        visible={isMobileOrTouch && snapshot.status === "playing"}
+        localPlayer={snapshot.players[snapshot.sessionId]}
+        lootItems={snapshot.lootItems}
+        inputManagerRef={inputManagerRef}
+        onTriggerAbility={handleTriggerAbility}
+        onTriggerEmote={handleTriggerEmote}
       />
       <GameCanvas
         key="online-combat-arena"

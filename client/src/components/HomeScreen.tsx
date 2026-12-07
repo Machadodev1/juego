@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Gamepad2 } from "lucide-react";
 import type { AbilityType } from "@shared/types";
 import {
   ABILITY_META,
@@ -19,6 +19,9 @@ interface HomeScreenProps {
   initialRoomCode: string;
   loading: boolean;
   error: string | null;
+  isMobileOrTouch: boolean;
+  forceTouchMode: boolean;
+  onToggleForceTouch: () => void;
   onNicknameChange: (name: string) => void;
   onColorChange: (color: string) => void;
   onAbilityChange: (ability: AbilityType) => void;
@@ -34,6 +37,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   initialRoomCode,
   loading,
   error,
+  isMobileOrTouch,
+  forceTouchMode,
+  onToggleForceTouch,
   onNicknameChange,
   onColorChange,
   onAbilityChange,
@@ -58,23 +64,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const activeAbilityMeta = ABILITY_META[selectedAbility] || ABILITY_META.dash;
 
   return (
-    <div className="relative z-10 flex h-full w-full justify-center overflow-y-auto bg-slate-950/85 bg-tactical-grid px-4 py-6 backdrop-blur-md">
+    <div className="relative z-10 flex h-full max-h-screen w-full justify-center overflow-y-auto bg-slate-950/85 bg-tactical-grid px-3 py-2.5 backdrop-blur-md sm:px-4 sm:py-3.5 lg:py-6">
       <div className="my-auto w-full max-w-5xl">
         {/* Barra Superior */}
-        <header className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700/80 bg-slate-900/95 px-5 py-3.5 shadow-xl">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-700 bg-slate-950">
-              <ReticleLogoSVG className="h-6 w-6" />
+        <header className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-slate-900/95 px-3 py-2 shadow-xl sm:mb-3.5 sm:px-4 sm:py-2.5 lg:mb-5 lg:px-5 lg:py-3.5">
+          <div className="flex items-center gap-2.5 lg:gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-950 lg:h-10 lg:w-10">
+              <ReticleLogoSVG className="h-5 w-5 lg:h-6 lg:w-6" />
             </div>
             <div>
-              <h1 className="font-display text-2xl font-bold tracking-wider text-white sm:text-3xl">
+              <h1 className="font-display text-lg font-bold tracking-wider text-white sm:text-xl lg:text-3xl">
                 BALA <span className="text-amber-500">PERDIDA</span>
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-2 rounded border border-amber-500/40 bg-amber-500/10 px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-amber-400">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onToggleForceTouch}
+              title="Activar/Desactivar controles táctiles Twin-Stick para pruebas"
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded border px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-widest transition sm:text-xs ${
+                forceTouchMode
+                  ? "border-amber-500/70 bg-amber-500/20 text-amber-300"
+                  : "border-slate-700 bg-slate-950/80 text-slate-400 hover:border-slate-500 hover:text-slate-200"
+              }`}
+            >
+              <Gamepad2 className="h-3.5 w-3.5" />
+              <span>TOUCH {forceTouchMode ? "ON" : "AUTO"}</span>
+            </button>
+
+            <span className="hidden items-center gap-2 rounded border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-widest text-amber-400 sm:inline-flex lg:px-3 lg:text-xs">
               <span className="h-2 w-2 rounded-full bg-amber-400" />
               2D TACTICAL ARENA
             </span>
@@ -82,33 +102,35 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </header>
 
         {error && (
-          <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-red-500/50 bg-red-950/70 px-4 py-3 text-xs font-medium text-red-200">
+          <div className="mb-2.5 flex items-center gap-2.5 rounded-lg border border-red-500/50 bg-red-950/70 px-3 py-2 text-xs font-medium text-red-200 lg:mb-4 lg:px-4 lg:py-3">
             <AlertCircle className="h-4 w-4 shrink-0 text-red-400" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Layout de 2 Paneles Tácticos Equilibrados */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Layout de 2 Paneles Tácticos Equilibrados (lado a lado desde mobile landscape) */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 lg:gap-5">
           {/* PANEL IZQUIERDO: OPERATOR & LOADOUT */}
-          <section className="flex flex-col rounded-lg border border-slate-700/80 bg-slate-900/95 p-5 shadow-2xl lg:col-span-7">
-            <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-2.5">
-              <span className="font-display text-xs font-semibold uppercase tracking-widest text-slate-400">
+          <section className="flex flex-col rounded-lg border border-slate-700/80 bg-slate-900/95 p-3 shadow-2xl sm:col-span-7 lg:p-5">
+            <div className="mb-2.5 flex items-center justify-between border-b border-slate-800 pb-2 lg:mb-4 lg:pb-2.5">
+              <span className="font-display text-[11px] font-semibold uppercase tracking-widest text-slate-400 lg:text-xs">
                 // OPERATOR &amp; LOADOUT
               </span>
-              <span className="font-display text-[11px] uppercase tracking-widest text-slate-500">
+              <span className="font-display text-[10px] uppercase tracking-widest text-slate-500 lg:text-[11px]">
                 UNIT READY
               </span>
             </div>
 
             {/* Visor de Operador + Identificador */}
-            <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-12">
-              <div className="bg-visor-reticle relative flex h-36 items-center justify-center overflow-hidden rounded-lg border border-slate-800 bg-slate-950/90 sm:col-span-5">
-                <span className="absolute left-2.5 top-2 font-display text-[10px] uppercase tracking-widest text-slate-500">
+            <div className="mb-3 grid grid-cols-1 gap-2.5 sm:grid-cols-12 lg:mb-4 lg:gap-4">
+              <div className="bg-visor-reticle relative flex h-24 items-center justify-center overflow-hidden rounded-lg border border-slate-800 bg-slate-950/90 sm:col-span-5 sm:h-28 lg:h-36">
+                <span className="absolute left-2 top-1.5 font-display text-[9px] uppercase tracking-widest text-slate-500 lg:left-2.5 lg:top-2 lg:text-[10px]">
                   TOP-DOWN VISOR
                 </span>
-                <OperatorTopDownSVG color={selectedColor} size={108} withWeapon />
-                <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between font-display text-[10px] uppercase tracking-wider text-slate-400">
+                <div className="scale-75 lg:scale-100">
+                  <OperatorTopDownSVG color={selectedColor} size={108} withWeapon />
+                </div>
+                <div className="absolute bottom-1.5 left-2 right-2 flex items-center justify-between font-display text-[9px] uppercase tracking-wider text-slate-400 lg:bottom-2 lg:left-2.5 lg:right-2.5 lg:text-[10px]">
                   <span>{activeColorMeta.code}</span>
                   <span className="text-amber-400">{activeAbilityMeta.code}</span>
                 </div>
@@ -116,7 +138,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
               <div className="flex flex-col justify-between sm:col-span-7">
                 <div>
-                  <label className="mb-1.5 block font-display text-xs font-semibold uppercase tracking-widest text-slate-400">
+                  <label className="mb-1 block font-display text-[10px] font-semibold uppercase tracking-widest text-slate-400 lg:mb-1.5 lg:text-xs">
                     OPERATOR IDENTIFIER
                   </label>
                   <input
@@ -125,21 +147,21 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                     value={nickname}
                     onChange={(e) => onNicknameChange(e.target.value)}
                     placeholder="ENTER CALLSIGN"
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm font-medium text-white placeholder-slate-500 outline-none transition focus:border-amber-500"
+                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm font-medium text-white placeholder-slate-500 outline-none transition focus:border-amber-500 lg:px-3.5 lg:py-2.5"
                   />
                 </div>
 
                 {/* Selector de Color (6 bloques rectangulares tácticos) */}
-                <div className="mt-3">
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <span className="font-display text-xs font-semibold uppercase tracking-widest text-slate-400">
+                <div className="mt-2 lg:mt-3">
+                  <div className="mb-1 flex items-center justify-between lg:mb-1.5">
+                    <span className="font-display text-[10px] font-semibold uppercase tracking-widest text-slate-400 lg:text-xs">
                       COLOR SPECIFICATION
                     </span>
-                    <span className="text-[11px] font-medium text-slate-400">
+                    <span className="text-[10px] font-medium text-slate-400 lg:text-[11px]">
                       {activeColorMeta.name}
                     </span>
                   </div>
-                  <div className="grid grid-cols-6 gap-2">
+                  <div className="grid grid-cols-6 gap-1.5 lg:gap-2">
                     {TACTICAL_COLORS.map((c) => {
                       const active =
                         selectedColor.toUpperCase() === c.hex.toUpperCase();
@@ -149,14 +171,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                           type="button"
                           onClick={() => onColorChange(c.hex)}
                           title={c.name}
-                          className={`group relative flex h-9 items-center justify-center rounded border transition ${
+                          className={`group relative flex h-8 items-center justify-center rounded border transition lg:h-9 ${
                             active
                               ? "border-amber-400 bg-slate-800 ring-1 ring-amber-400/60"
                               : "border-slate-700 bg-slate-950 hover:border-slate-500"
                           }`}
                         >
                           <span
-                            className="h-5 w-full mx-1.5 rounded-sm border border-slate-950/60"
+                            className="mx-1 h-4 w-full rounded-sm border border-slate-950/60 lg:mx-1.5 lg:h-5"
                             style={{ backgroundColor: c.hex }}
                           />
                         </button>
@@ -169,16 +191,16 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             {/* Selector de Habilidad Activa (4 tarjetas en fila) */}
             <div>
-              <div className="mb-2 flex items-center justify-between">
-                <span className="font-display text-xs font-semibold uppercase tracking-widest text-slate-400">
+              <div className="mb-1.5 flex items-center justify-between lg:mb-2">
+                <span className="font-display text-[10px] font-semibold uppercase tracking-widest text-slate-400 lg:text-xs">
                   TACTICAL MODULE
                 </span>
-                <span className="font-display text-[11px] uppercase tracking-wider text-slate-500">
-                  TRIGGER: SPACE / RMB
+                <span className="font-display text-[10px] uppercase tracking-wider text-slate-500 lg:text-[11px]">
+                  {isMobileOrTouch ? "TRIGGER: TOUCH BTN" : "TRIGGER: SPACE / RMB"}
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="grid grid-cols-4 gap-1.5 lg:gap-2.5">
                 {ABILITY_ORDER.map((abId) => {
                   const meta = ABILITY_META[abId];
                   const active = selectedAbility === abId;
@@ -187,39 +209,39 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       key={abId}
                       type="button"
                       onClick={() => onAbilityChange(abId)}
-                      className={`relative flex flex-col justify-between rounded-lg border p-3 text-left transition ${
+                      className={`relative flex flex-col justify-between rounded-lg border p-2 text-left transition lg:p-3 ${
                         active
                           ? "border-amber-500 bg-slate-800/90 shadow-amber"
                           : "border-slate-800 bg-slate-950/80 hover:border-slate-600"
                       }`}
                     >
                       <div>
-                        <div className="mb-2 flex items-center justify-between">
+                        <div className="mb-1 flex items-center justify-between lg:mb-2">
                           <span
-                            className={`flex h-8 w-8 items-center justify-center rounded border ${
+                            className={`flex h-7 w-7 items-center justify-center rounded border lg:h-8 lg:w-8 ${
                               active
                                 ? "border-amber-500/50 bg-amber-500/15 text-amber-400"
                                 : "border-slate-800 bg-slate-900 text-slate-300"
                             }`}
                           >
-                            <AbilityVectorIcon ability={abId} className="h-4 w-4" />
+                            <AbilityVectorIcon ability={abId} className="h-3.5 w-3.5 lg:h-4 lg:w-4" />
                           </span>
                           {active && (
-                            <span className="rounded bg-amber-500 px-1.5 py-0.5 font-display text-[9px] font-bold uppercase tracking-wider text-slate-950">
+                            <span className="hidden rounded bg-amber-500 px-1.5 py-0.5 font-display text-[9px] font-bold uppercase tracking-wider text-slate-950 lg:inline">
                               ACTIVE
                             </span>
                           )}
                         </div>
 
-                        <div className="font-display text-sm font-bold uppercase tracking-wider text-white">
+                        <div className="font-display text-xs font-bold uppercase tracking-wider text-white lg:text-sm">
                           {meta.code}
                         </div>
-                        <div className="font-display text-[11px] font-semibold text-amber-400">
+                        <div className="font-display text-[10px] font-semibold text-amber-400 lg:text-[11px]">
                           {meta.cooldownLabel}
                         </div>
                       </div>
 
-                      <p className="mt-1.5 text-[11px] leading-snug text-slate-400">
+                      <p className="mt-1 hidden text-[11px] leading-snug text-slate-400 lg:block">
                         {meta.desc}
                       </p>
                     </button>
@@ -230,38 +252,38 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </section>
 
           {/* PANEL DERECHO: DEPLOYMENT */}
-          <section className="flex flex-col justify-between rounded-lg border border-slate-700/80 bg-slate-900/95 p-5 shadow-2xl lg:col-span-5">
+          <section className="flex flex-col justify-between rounded-lg border border-slate-700/80 bg-slate-900/95 p-3 shadow-2xl sm:col-span-5 lg:p-5">
             <div>
-              <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-2.5">
-                <span className="font-display text-xs font-semibold uppercase tracking-widest text-slate-400">
+              <div className="mb-2.5 flex items-center justify-between border-b border-slate-800 pb-2 lg:mb-4 lg:pb-2.5">
+                <span className="font-display text-[11px] font-semibold uppercase tracking-widest text-slate-400 lg:text-xs">
                   // DEPLOYMENT
                 </span>
-                <span className="font-display text-[11px] uppercase tracking-widest text-emerald-400">
+                <span className="font-display text-[10px] uppercase tracking-widest text-emerald-400 lg:text-[11px]">
                   MAX 4 OPERATORS
                 </span>
               </div>
 
               {/* Acción Principal: CREATE ROOM */}
-              <div className="mb-5">
-                <p className="mb-2 text-xs text-slate-400">
+              <div className="mb-2.5 lg:mb-5">
+                <p className="mb-2 hidden text-xs text-slate-400 lg:block">
                   Inicia una instancia multijugador privada y comparte el código táctico de 4 caracteres con tu escuadrón.
                 </p>
                 <button
                   type="button"
                   disabled={loading || !nickname.trim()}
                   onClick={onCreateRoom}
-                  className="w-full rounded-lg border-b-4 border-amber-700 bg-amber-500 px-5 py-4 font-display text-base font-bold uppercase tracking-wider text-slate-950 transition-all hover:bg-amber-400 active:translate-y-0.5 active:border-b-0 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-[44px] w-full rounded-lg border-b-4 border-amber-700 bg-amber-500 px-4 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-slate-950 transition-all hover:bg-amber-400 active:translate-y-0.5 active:border-b-0 disabled:cursor-not-allowed disabled:opacity-50 lg:px-5 lg:py-4 lg:text-base"
                 >
                   {loading ? "CONNECTING..." : "▶ CREATE ROOM"}
                 </button>
               </div>
 
               {/* Escuadrón Privado: JOIN WITH CODE */}
-              <div className="mb-5 rounded-lg border border-slate-800 bg-slate-950/70 p-4">
-                <label className="mb-2 block font-display text-xs font-semibold uppercase tracking-widest text-slate-400">
+              <div className="mb-2.5 rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 lg:mb-5 lg:p-4">
+                <label className="mb-1.5 block font-display text-[10px] font-semibold uppercase tracking-widest text-slate-400 lg:mb-2 lg:text-xs">
                   JOIN WITH CODE
                 </label>
-                <form onSubmit={handleJoinSubmit} className="flex gap-2.5">
+                <form onSubmit={handleJoinSubmit} className="flex gap-2">
                   <input
                     type="text"
                     maxLength={4}
@@ -275,12 +297,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       )
                     }
                     placeholder="K8P2"
-                    className="w-full flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-center font-display text-lg font-bold uppercase tracking-[0.3em] text-white placeholder-slate-600 outline-none transition focus:border-amber-500"
+                    className="min-h-[44px] w-full flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-center font-display text-base font-bold uppercase tracking-[0.25em] text-white placeholder-slate-600 outline-none transition focus:border-amber-500 lg:px-3 lg:py-2.5 lg:text-lg lg:tracking-[0.3em]"
                   />
                   <button
                     type="submit"
                     disabled={loading || roomCode.trim().length < 4 || !nickname.trim()}
-                    className="shrink-0 rounded-lg border border-slate-600 bg-slate-800 px-5 py-2.5 font-display text-sm font-bold uppercase tracking-wider text-white transition hover:border-amber-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-45"
+                    className="min-h-[44px] shrink-0 rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 font-display text-xs font-bold uppercase tracking-wider text-white transition hover:border-amber-500 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-45 lg:px-5 lg:py-2.5 lg:text-sm"
                   >
                     JOIN →
                   </button>
@@ -290,32 +312,42 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
             {/* Modo Práctica: SOLO PRACTICE // BOTS */}
             <div>
-              <div className="mb-2 font-display text-xs font-semibold uppercase tracking-widest text-slate-400">
+              <div className="mb-1.5 font-display text-[10px] font-semibold uppercase tracking-widest text-slate-400 lg:mb-2 lg:text-xs">
                 OFFLINE TRAINING
               </div>
               <button
                 type="button"
                 onClick={onStartLocalMode}
-                className="group flex w-full items-center justify-between rounded-lg border border-slate-700 bg-slate-950/90 px-4 py-3.5 text-left transition hover:border-amber-500/70 hover:bg-slate-800/80"
+                className="group flex min-h-[44px] w-full items-center justify-between rounded-lg border border-slate-700 bg-slate-950/90 px-3 py-2.5 text-left transition hover:border-amber-500/70 hover:bg-slate-800/80 lg:px-4 lg:py-3.5"
               >
-                <div>
-                  <div className="font-display text-sm font-bold uppercase tracking-wider text-slate-100 group-hover:text-amber-400">
+                <div className="min-w-0 pr-2">
+                  <div className="font-display text-xs font-bold uppercase tracking-wider text-slate-100 group-hover:text-amber-400 lg:text-sm">
                     SOLO PRACTICE // BOTS
                   </div>
-                  <div className="mt-0.5 text-xs text-slate-400">
+                  <div className="mt-0.5 hidden text-xs text-slate-400 lg:block">
                     Prueba armas especiales, trampas, mutadores y habilidades sin red
                   </div>
                 </div>
-                <span className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1 font-display text-xs font-bold text-amber-400 group-hover:border-amber-500/50">
+                <span className="shrink-0 rounded border border-slate-700 bg-slate-900 px-2.5 py-1 font-display text-[11px] font-bold text-amber-400 group-hover:border-amber-500/50 lg:text-xs">
                   ENTER
                 </span>
               </button>
 
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/90 pt-3 font-display text-[11px] uppercase tracking-wider text-slate-500">
-                <span>WASD: MOVE</span>
-                <span>LMB: FIRE</span>
-                <span>SPACE/RMB: MODULE</span>
-                <span>1-4: EMOTES</span>
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-slate-800/90 pt-2 font-display text-[10px] uppercase tracking-wider text-slate-500 lg:mt-3.5 lg:pt-3 lg:text-[11px]">
+                {isMobileOrTouch ? (
+                  <>
+                    <span>L-STICK: MOVE</span>
+                    <span>R-STICK: AIM &amp; AUTO-FIRE</span>
+                    <span>ARC: ABILITY &amp; F</span>
+                  </>
+                ) : (
+                  <>
+                    <span>WASD: MOVE</span>
+                    <span>LMB: FIRE</span>
+                    <span>SPACE/RMB: MODULE</span>
+                    <span>1-4: EMOTES</span>
+                  </>
+                )}
               </div>
             </div>
           </section>
