@@ -64,20 +64,48 @@ export const MobileTouchHUD: React.FC<MobileTouchHUDProps> = ({
   const moveCenterRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const aimCenterRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  // Reset virtual inputs if HUD hides or unmounts
+  const isControlActive = visible && Boolean(localPlayer && localPlayer.alive);
+
+  // Reset virtual inputs whenever player dies, respawns, HUD hides, or unmounts
   useEffect(() => {
-    if (!visible) {
+    const forceReleaseAll = () => {
       movePointerIdRef.current = null;
       aimPointerIdRef.current = null;
       setMoveStick(INITIAL_STICK);
       setAimStick(INITIAL_STICK);
       setEmotesOpen(false);
       inputManagerRef.current?.resetVirtualInputs();
-    }
-    return () => {
-      inputManagerRef.current?.resetVirtualInputs();
     };
-  }, [visible, inputManagerRef]);
+
+    if (!isControlActive) {
+      forceReleaseAll();
+      return;
+    }
+
+    const handleGlobalPointerEnd = (e: PointerEvent) => {
+      if (movePointerIdRef.current === e.pointerId) {
+        movePointerIdRef.current = null;
+        setMoveStick(INITIAL_STICK);
+        inputManagerRef.current?.setVirtualMove(false, false, false, false);
+      }
+      if (aimPointerIdRef.current === e.pointerId) {
+        aimPointerIdRef.current = null;
+        setAimStick(INITIAL_STICK);
+        inputManagerRef.current?.setVirtualAim(false, 0, false, 0);
+      }
+    };
+
+    window.addEventListener("pointerup", handleGlobalPointerEnd);
+    window.addEventListener("pointercancel", handleGlobalPointerEnd);
+    window.addEventListener("blur", forceReleaseAll);
+
+    return () => {
+      window.removeEventListener("pointerup", handleGlobalPointerEnd);
+      window.removeEventListener("pointercancel", handleGlobalPointerEnd);
+      window.removeEventListener("blur", forceReleaseAll);
+      forceReleaseAll();
+    };
+  }, [isControlActive, inputManagerRef]);
 
   const nearbyLoot = useMemo(() => {
     if (!localPlayer || !localPlayer.alive || localPlayer.isDowned) return null;
@@ -93,7 +121,7 @@ export const MobileTouchHUD: React.FC<MobileTouchHUDProps> = ({
     return closest;
   }, [localPlayer, lootItems]);
 
-  if (!visible || !localPlayer || !localPlayer.alive) {
+  if (!isControlActive || !localPlayer) {
     return null;
   }
 
@@ -256,7 +284,10 @@ export const MobileTouchHUD: React.FC<MobileTouchHUDProps> = ({
   return (
     <div className="touch-game-surface pointer-events-none fixed inset-0 z-30">
       {/* QUICK EMOTE MENU — Top Right (below Audio/Exit controls) */}
-      <div className="pointer-events-auto fixed right-3 top-12 z-30 flex items-center gap-1.5">
+      <div
+        className="pointer-events-auto fixed top-12 z-30 flex items-center gap-1.5"
+        style={{ right: "max(0.75rem, env(safe-area-inset-right, 0px))" }}
+      >
         {emotesOpen && (
           <div className="flex items-center gap-1 rounded-lg border border-slate-700/90 bg-slate-900/90 p-1 shadow-xl backdrop-blur-md">
             {EMOTE_LIST.map((em) => (
@@ -296,10 +327,10 @@ export const MobileTouchHUD: React.FC<MobileTouchHUDProps> = ({
 
       {/* LEFT VIRTUAL JOYSTICK — Movement (Bottom Left) */}
       <div
-        className="pointer-events-auto fixed bottom-5 left-5 flex items-center justify-center"
+        className="pointer-events-auto fixed flex items-center justify-center"
         style={{
-          paddingLeft: "env(safe-area-inset-left, 0px)",
-          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          left: "max(1.25rem, env(safe-area-inset-left, 0px))",
+          bottom: "max(1.25rem, env(safe-area-inset-bottom, 0px))",
         }}
       >
         <div
@@ -308,6 +339,7 @@ export const MobileTouchHUD: React.FC<MobileTouchHUDProps> = ({
           onPointerMove={handleMovePointerMove}
           onPointerUp={handleMovePointerEnd}
           onPointerCancel={handleMovePointerEnd}
+          onLostPointerCapture={handleMovePointerEnd}
           style={{ width: JOYSTICK_SIZE, height: JOYSTICK_SIZE }}
           className={`touch-game-surface relative flex items-center justify-center rounded-full border-2 backdrop-blur-sm transition-colors ${
             moveStick.active
@@ -348,10 +380,10 @@ export const MobileTouchHUD: React.FC<MobileTouchHUDProps> = ({
 
       {/* RIGHT ZONE — Aim/Auto-Fire Joystick + Arc of Quick Action Buttons */}
       <div
-        className="pointer-events-none fixed bottom-5 right-5"
+        className="pointer-events-none fixed"
         style={{
-          paddingRight: "env(safe-area-inset-right, 0px)",
-          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          right: "max(1.25rem, env(safe-area-inset-right, 0px))",
+          bottom: "max(1.25rem, env(safe-area-inset-bottom, 0px))",
         }}
       >
         <div className="relative flex items-center justify-center">
@@ -442,6 +474,7 @@ export const MobileTouchHUD: React.FC<MobileTouchHUDProps> = ({
             onPointerMove={handleAimPointerMove}
             onPointerUp={handleAimPointerEnd}
             onPointerCancel={handleAimPointerEnd}
+            onLostPointerCapture={handleAimPointerEnd}
             style={{ width: JOYSTICK_SIZE, height: JOYSTICK_SIZE }}
             className={`touch-game-surface pointer-events-auto relative flex items-center justify-center rounded-full border-2 backdrop-blur-sm transition-all ${
               aimStick.firing

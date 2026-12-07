@@ -173,6 +173,7 @@ export class LocalArena {
   private playerColor: string;
   private playerAbility: AbilityType;
   private roundElapsedMs = 0;
+  private localRespawnTimer = 0;
   private seq = 0;
 
   constructor(
@@ -470,6 +471,7 @@ export class LocalArena {
 
     // 2. Bots IA
     for (const [botId, brain] of this.bots.entries()) {
+      if (botId === this.localId) continue;
       const bot = this.players[botId];
       if (!bot) continue;
       if (!bot.alive) {
@@ -533,17 +535,17 @@ export class LocalArena {
     }
 
     if (me && !me.alive) {
-      let meBrain = this.bots.get(this.localId);
-      if (!meBrain) {
-        meBrain = { strafeDir: 1, decisionTimer: 1, respawnTimer: 2.2 };
-        this.bots.set(this.localId, meBrain);
+      if (this.localRespawnTimer <= 0) {
+        this.localRespawnTimer = 2.2;
       } else {
-        meBrain.respawnTimer -= dt;
-        if (meBrain.respawnTimer <= 0) {
-          this.bots.delete(this.localId);
+        this.localRespawnTimer -= dt;
+        if (this.localRespawnTimer <= 0) {
+          this.localRespawnTimer = 0;
           this.respawnPlayer(me);
         }
       }
+    } else {
+      this.localRespawnTimer = 0;
     }
 
     // 3. Actualizar proyectiles, mimics, zonas, trampolines, tormenta, papa caliente y sigilo

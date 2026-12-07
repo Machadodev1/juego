@@ -201,10 +201,10 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       meId: string
     ) => {
       const isCompact = viewW < 900;
-      const miniW = isCompact ? 112 : 156;
+      const miniW = isCompact ? 104 : 156;
       const miniH = Math.round(miniW * (mH / mW));
       minimapContainer.position.set(
-        viewW - miniW - (isCompact ? 12 : 16),
+        viewW - miniW - (isCompact ? 28 : 16),
         isCompact ? 94 : 62
       );
 

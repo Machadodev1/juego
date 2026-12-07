@@ -65,8 +65,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <div
-      className="relative z-10 h-[100dvh] w-full overflow-y-auto overscroll-y-contain bg-slate-950/85 bg-tactical-grid px-3 pb-10 pt-2.5 backdrop-blur-md touch-pan-y sm:px-4 sm:py-4 lg:py-6"
-      style={{ WebkitOverflowScrolling: "touch" }}
+      className="relative z-10 h-[100dvh] w-full overflow-y-auto overscroll-y-contain bg-slate-950/85 bg-tactical-grid pb-10 pt-2.5 backdrop-blur-md touch-pan-y sm:py-4 lg:py-6"
+      style={{
+        WebkitOverflowScrolling: "touch",
+        paddingLeft: "max(0.75rem, env(safe-area-inset-left, 0px))",
+        paddingRight: "max(0.75rem, env(safe-area-inset-right, 0px))",
+      }}
     >
       <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col justify-center">
         {/* Barra Superior */}

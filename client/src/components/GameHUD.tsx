@@ -174,7 +174,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
   return (
     <>
       {/* 1. ESQUINA SUPERIOR IZQUIERDA: Contador Compacto (ALIVE + WINS) */}
-      <div className="pointer-events-none fixed left-2.5 top-2.5 z-20 flex flex-col items-start gap-1.5 sm:left-4 sm:top-3 sm:gap-2">
+      <div
+        className="pointer-events-none fixed top-2.5 z-20 flex flex-col items-start gap-1.5 sm:top-3 sm:gap-2"
+        style={{ left: "max(0.75rem, env(safe-area-inset-left, 0px))" }}
+      >
         <div className="flex items-center gap-1.5 sm:gap-2">
           <div className="flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/95 px-2 py-1 shadow-lg backdrop-blur-md sm:gap-2 sm:px-3 sm:py-1.5">
             <UserCheck className="h-3.5 w-3.5 text-emerald-400 sm:h-4 sm:w-4" />
@@ -259,7 +262,10 @@ export const GameHUD: React.FC<GameHUDProps> = ({
       </div>
 
       {/* 3. ESQUINA SUPERIOR DERECHA: Botones Touch/Audio/Salir + Killfeed Minimalista (máx 3) */}
-      <div className="pointer-events-none fixed right-2.5 top-2.5 z-20 flex flex-col items-end sm:right-4 sm:top-3">
+      <div
+        className="pointer-events-none fixed top-2.5 z-20 flex flex-col items-end sm:top-3"
+        style={{ right: "max(0.75rem, env(safe-area-inset-right, 0px))" }}
+      >
         <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
           {onToggleForceTouch && (
             <button
