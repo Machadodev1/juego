@@ -51,8 +51,12 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   };
 
   return (
-    <div className="relative z-10 flex h-full max-h-screen w-full justify-center overflow-y-auto bg-slate-950/85 bg-tactical-grid px-3 py-2.5 backdrop-blur-md sm:px-4 sm:py-4 lg:py-6">
-      <div className="my-auto w-full max-w-3xl rounded-lg border border-slate-700/80 bg-slate-900/95 p-3 shadow-2xl sm:p-4 lg:p-6">
+    <div
+      className="relative z-10 h-[100dvh] w-full overflow-y-auto overscroll-y-contain bg-slate-950/85 bg-tactical-grid px-3 pb-10 pt-2.5 backdrop-blur-md touch-pan-y sm:px-4 sm:py-4 lg:py-6"
+      style={{ WebkitOverflowScrolling: "touch" }}
+    >
+      <div className="mx-auto flex min-h-full w-full max-w-3xl items-center">
+        <div className="w-full rounded-lg border border-slate-700/80 bg-slate-900/95 p-3 shadow-2xl sm:p-4 lg:p-6">
         {/* Encabezado Táctico */}
         <header className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5 lg:mb-5 lg:gap-3 lg:pb-4">
           <div className="flex items-center gap-2.5 lg:gap-3">
@@ -275,6 +279,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
             </button>
           </div>
         </footer>
+        </div>
       </div>
     </div>
   );

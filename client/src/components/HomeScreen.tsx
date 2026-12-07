@@ -64,8 +64,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const activeAbilityMeta = ABILITY_META[selectedAbility] || ABILITY_META.dash;
 
   return (
-    <div className="relative z-10 flex h-full max-h-screen w-full justify-center overflow-y-auto bg-slate-950/85 bg-tactical-grid px-3 py-2.5 backdrop-blur-md sm:px-4 sm:py-3.5 lg:py-6">
-      <div className="my-auto w-full max-w-5xl">
+    <div
+      className="relative z-10 h-[100dvh] w-full overflow-y-auto overscroll-y-contain bg-slate-950/85 bg-tactical-grid px-3 pb-10 pt-2.5 backdrop-blur-md touch-pan-y sm:px-4 sm:py-4 lg:py-6"
+      style={{ WebkitOverflowScrolling: "touch" }}
+    >
+      <div className="mx-auto flex min-h-full w-full max-w-5xl flex-col justify-center">
         {/* Barra Superior */}
         <header className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-slate-900/95 px-3 py-2 shadow-xl sm:mb-3.5 sm:px-4 sm:py-2.5 lg:mb-5 lg:px-5 lg:py-3.5">
           <div className="flex items-center gap-2.5 lg:gap-3">

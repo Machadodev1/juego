@@ -275,7 +275,7 @@ export const App: React.FC = () => {
   // 1. Modo Práctica Local Activo (SOLO PRACTICE // BOTS)
   if (localMode) {
     return (
-      <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
+      <div className="relative h-[100dvh] w-screen overflow-hidden bg-slate-950">
         <OrientationGuard visible={shouldShowOrientationGuard} />
         <GameHUD
           mode="local"
@@ -343,7 +343,7 @@ export const App: React.FC = () => {
   // 2. Pantalla Principal con Arena PixiJS Viva de Fondo
   if (!snapshot) {
     return (
-      <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
+      <div className="relative h-[100dvh] w-screen overflow-hidden bg-slate-950">
         <OrientationGuard visible={shouldShowOrientationGuard} />
         <div className="pointer-events-none fixed inset-0 z-0">
           <GameCanvas
@@ -391,7 +391,7 @@ export const App: React.FC = () => {
   // 3. Sala de Espera (Lobby) con la Arena Real de la Sala Viva de Fondo
   if (snapshot.status === "waiting") {
     return (
-      <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
+      <div className="relative h-[100dvh] w-screen overflow-hidden bg-slate-950">
         <OrientationGuard visible={shouldShowOrientationGuard} />
         <div className="pointer-events-none fixed inset-0 z-0">
           <GameCanvas
@@ -435,7 +435,7 @@ export const App: React.FC = () => {
 
   // 4. Arena Multijugador Online en Combate
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-slate-950">
+    <div className="relative h-[100dvh] w-screen overflow-hidden bg-slate-950">
       <OrientationGuard visible={shouldShowOrientationGuard} />
       <GameHUD
         mode="online"
